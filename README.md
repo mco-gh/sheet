@@ -31,4 +31,12 @@ Then open <http://localhost:4175/sheet/>. `dev.mjs` serves the static files and 
 
 Icons are rendered from `icons/icon.svg` and `build/icons/full-bleed.svg` with `bash build/icons/render.sh`.
 
+## License
+
+Code by Marc Cohen is licensed under the [Apache License 2.0](LICENSE). If you
+redistribute it or build on it, keep the [NOTICE](NOTICE) file with your copy, as the
+license requires. I'd also appreciate a credit in your README and on any website or app
+you make from it, such as: *Based on [Sheet](https://github.com/mco-gh/sheet) by Marc Cohen.*
+Third-party code and data keep their own licenses, as noted above and in `vendor/`.
+
 © 2026 Marc Cohen
