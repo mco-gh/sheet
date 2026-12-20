@@ -17,6 +17,8 @@ Static HTML, CSS and JavaScript modules, with no build step.
 - `instruments.js`: the instruments, the words that identify each one in a score's description, and per-instrument suggestions.
 - `app.js`: searching, ranking ("only your instrument", "with your instrument", "the page has an arrangement for it", "other instruments") and rendering.
 - The Internet Archive allows cross-origin requests, so the browser searches it directly. IMSLP and Mutopia don't, so the app calls `/api/sheet?src=imslp|mutopia&q=…`, a Netlify function in the mco.dev repo (`netlify/functions/sheet.mjs`) that searches them and returns uniform JSON, cached by the CDN for a day.
+- `languages/`: all the text, in English, French, Spanish and German. `i18n.js` puts it on the page.
+- `build/check-i18n.mjs`: finds missing or mismatched translations. Run it after changing any text.
 - `sw.js`: a network-first service worker so the app installs and opens offline.
 
 ## Running locally

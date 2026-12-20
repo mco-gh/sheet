@@ -1,13 +1,18 @@
 // Offline support: network first, falling back to the cached app shell.
 // Searches need the network anyway; this keeps the app opening instantly and
 // working as an installed app. Bump VERSION whenever any file below changes.
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = `sheet-${VERSION}`;
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './i18n.js',
+  './languages/en.js',
+  './languages/fr.js',
+  './languages/es.js',
+  './languages/de.js',
   './instruments.js',
   './manifest.webmanifest',
   './icons/icon.svg',

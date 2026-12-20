@@ -1,4 +1,7 @@
 import { INSTRUMENTS, byId, mentions, isSolo } from './instruments.js';
+import { language, languagePicker, startLanguage, t, tn } from './i18n.js';
+
+startLanguage('sheet:lang');
 
 const $ = (sel) => document.querySelector(sel);
 const store = {
@@ -39,7 +42,7 @@ function renderInstruments() {
     label.querySelector('input').checked = i.id === instrument;
     return label;
   }));
-  $('#more-inst').textContent = showAll ? 'Fewer instruments' : `More instruments (${INSTRUMENTS.length - visible.length})`;
+  $('#more-inst').textContent = showAll ? t('inst.fewer') : t('inst.moreCount', { n: INSTRUMENTS.length - visible.length });
   $('#more-inst').setAttribute('aria-expanded', showAll);
 }
 
@@ -48,7 +51,7 @@ function setInstrument(id, { rerun = true } = {}) {
   store.set('instrument', id);
   const inst = byId.get(id);
   const hero = $('#hero-inst');
-  hero.textContent = inst.name.toLowerCase();
+  hero.textContent = inst.lower;
   document.documentElement.style.setProperty('--inst-h', inst.hue);
   hero.animate?.([{ opacity: 0, translate: '0 0.25em' }, { opacity: 1, translate: '0 0' }], { duration: 260, easing: 'ease-out' });
   renderSuggestions();
@@ -61,7 +64,7 @@ $('#more-inst').addEventListener('click', () => { showAll = !showAll; renderInst
 // ───────── Suggestions and recent searches ─────────
 function renderSuggestions() {
   const recent = store.get('recent', []);
-  const ideas = byId.get(instrument).try.filter((t) => !recent.some((r) => r.toLowerCase() === t.toLowerCase()));
+  const ideas = byId.get(instrument).try.filter((title) => !recent.some((r) => r.toLowerCase() === title.toLowerCase()));
   const chip = (text, isRecent) => {
     const li = document.createElement('li');
     const b = document.createElement('button');
@@ -72,8 +75,8 @@ function renderSuggestions() {
     li.append(b);
     return li;
   };
-  $('#suggest-label').textContent = recent.length ? 'Recent' : 'Try';
-  $('#suggest-list').replaceChildren(...recent.slice(0, 4).map((t) => chip(t, true)), ...ideas.slice(0, recent.length ? 3 : 5).map((t) => chip(t)));
+  $('#suggest-label').textContent = t(recent.length ? 'recent' : 'try');
+  $('#suggest-list').replaceChildren(...recent.slice(0, 4).map((title) => chip(title, true)), ...ideas.slice(0, recent.length ? 3 : 5).map((title) => chip(title)));
 }
 
 function remember(q) {
@@ -82,12 +85,15 @@ function remember(q) {
 }
 
 // ───────── Searching ─────────
+// Says what went wrong in the language of the moment, even if that changes later.
+const fail = (say) => Object.assign(new Error(say()), { say });
+
 async function fetchServer(src, q, signal) {
   const res = await fetch(`/api/sheet?src=${src}&q=${encodeURIComponent(q)}`, { signal });
-  if (res.status === 404) throw new Error('not available here'); // e.g. a local copy without mco.dev's server
-  if (res.status === 429) throw new Error('busy, try again in a minute');
+  if (res.status === 404) throw fail(() => t('failed.missing')); // e.g. a local copy without mco.dev's server
+  if (res.status === 429) throw fail(() => t('failed.busy'));
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error ?? `error ${res.status}`);
+  if (!res.ok) throw fail(() => (language() === 'en' && data.error) || t('failed.status', { status: res.status })); // the server only speaks English
   return data.results;
 }
 
@@ -98,7 +104,7 @@ async function fetchArchive(q, signal) {
   const params = new URLSearchParams({ q: query, rows: '40', output: 'json' });
   for (const f of ['identifier', 'title', 'creator', 'date', 'year', 'subject', 'description']) params.append('fl[]', f);
   const res = await fetch(`https://archive.org/advancedsearch.php?${params}`, { signal });
-  if (!res.ok) throw new Error(`error ${res.status}`);
+  if (!res.ok) throw fail(() => t('failed.status', { status: res.status }));
   const docs = (await res.json()).response?.docs ?? [];
   const list = (v) => [].concat(v ?? []).flatMap((s) => String(s).split(/\s*[;,]\s*(?=[A-Z])/));
   return docs.filter((d) => allIn(need, d.title)).map((d) => {
@@ -132,7 +138,7 @@ function search(q, { push = true } = {}) {
   remember(q);
   renderSuggestions();
   updateUrl(q, push);
-  document.title = `${q} — Sheet`;
+  document.title = t('tabTitle', { q });
   $('#results').hidden = false;
   $('#others').open = false;
   render();
@@ -184,7 +190,7 @@ function highlight(text) {
   // Mark the instrument's name in "for violin, piano".
   const frag = document.createDocumentFragment();
   const inst = byId.get(instrument);
-  const re = new RegExp(`(${inst.terms.map((t) => t.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')).join('|')})(e?s)?`, 'gi');
+  const re = new RegExp(`(${inst.terms.map((term) => term.replace(/[.*+?^${}()|[\]\\']/g, '\\$&')).join('|')})(e?s)?`, 'gi');
   let last = 0;
   for (const m of text.matchAll(re)) {
     if (!mentions(instrument, text.slice(Math.max(0, m.index - 12), m.index + m[0].length + 12))) continue;
@@ -201,7 +207,7 @@ function card({ r, fit: f }) {
   node.dataset.source = r.source;
   const thumb = node.querySelector('.thumb');
   thumb.href = r.url;
-  thumb.setAttribute('aria-label', `${r.title} on ${SOURCES[r.source].name}`);
+  thumb.setAttribute('aria-label', t('card.on', { title: r.title, source: SOURCES[r.source].name }));
   thumb.tabIndex = -1;
   if (r.thumb) {
     const img = el('img');
@@ -213,7 +219,7 @@ function card({ r, fit: f }) {
 
   node.querySelector('.src-badge').textContent = SOURCES[r.source].name;
   const fitEl = node.querySelector('.fit');
-  fitEl.textContent = ['', `Has a ${inst.name.toLowerCase()} arrangement`, `With ${inst.name.toLowerCase()}`, `${inst.name} only`][f];
+  fitEl.textContent = f ? t(`fit.${f}`, { inst: f === 3 && language() !== 'es' ? inst.name : inst.lower }) : '';
   fitEl.dataset.fit = f;
 
   const a = node.querySelector('.card-title a');
@@ -221,17 +227,17 @@ function card({ r, fit: f }) {
   a.textContent = r.title;
   node.querySelector('.byline').textContent = [r.composer, r.year].filter(Boolean).join(' · ');
   const forEl = node.querySelector('.for');
-  if (r.forText) forEl.append('For ', highlight(r.forText.length > 140 ? `${r.forText.slice(0, 137)}…` : r.forText));
+  if (r.forText) forEl.append(t('card.for'), highlight(r.forText.length > 140 ? `${r.forText.slice(0, 137)}…` : r.forText));
   else forEl.remove();
 
   if (r.preview) {
     const p = node.querySelector('.preview');
     p.hidden = false; p.href = r.pdf || r.url;
-    p.setAttribute('aria-label', `Opening bars of ${r.title}`);
+    p.setAttribute('aria-label', t('card.preview', { title: r.title }));
     p.querySelector('img').src = r.preview;
   }
 
-  const facts = [r.style, r.files > 1 ? `${r.files >= 50 ? '50+' : r.files} PDFs` : '', r.license].filter(Boolean);
+  const facts = [r.style, r.files > 1 ? t('card.pdfs', { n: r.files >= 50 ? '50+' : r.files }) : '', r.license === 'Public domain' ? t('card.publicDomain') : r.license].filter(Boolean);
   node.querySelector('.facts').textContent = facts.join(' · ');
 
   const actions = node.querySelector('.card-actions');
@@ -245,11 +251,11 @@ function card({ r, fit: f }) {
     if (r.pdf) btn('PDF', r.pdf, true);
     if (r.pdfA4) btn('A4 PDF', r.pdfA4);
     if (r.midi) btn('MIDI', r.midi, false, true);
-    btn('Details', r.url);
+    btn(t('card.details'), r.url);
   } else if (r.source === 'imslp') {
-    btn('Scores on IMSLP', r.url, true);
+    btn(t('card.imslp'), r.url, true);
   } else {
-    btn('View the scan', r.url, true);
+    btn(t('card.scan'), r.url, true);
   }
   return node;
 }
@@ -258,8 +264,8 @@ function sourceStatus() {
   return [...current.results].map(([src, v]) => {
     const li = el('li', 'source');
     li.dataset.source = src;
-    if (v === null) { li.classList.add('loading'); li.append(el('span', 'name', SOURCES[src].name), el('span', 'state', 'searching…')); }
-    else if (v instanceof Error) { li.classList.add('failed'); li.append(el('span', 'name', SOURCES[src].name), el('span', 'state', v.message)); li.title = `Couldn't search ${SOURCES[src].name}: ${v.message}`; }
+    if (v === null) { li.classList.add('loading'); li.append(el('span', 'name', SOURCES[src].name), el('span', 'state', t('searching'))); }
+    else if (v instanceof Error) { const why = v.say?.() ?? v.message; li.classList.add('failed'); li.append(el('span', 'name', SOURCES[src].name), el('span', 'state', why)); li.title = t('failed', { source: SOURCES[src].name, why }); }
     else li.append(el('span', 'name', SOURCES[src].name), el('b', '', String(v.length)));
     return li;
   });
@@ -267,30 +273,27 @@ function sourceStatus() {
 
 function render() {
   if (!current) return;
-  const inst = byId.get(instrument);
-  const lower = inst.name.toLowerCase();
+  const inst = byId.get(instrument).lower;
   const all = ranked();
   const matches = all.filter((x) => x.fit > 0);
   const others = all.filter((x) => x.fit === 0);
   const pending = [...current.results.values()].some((v) => v === null);
 
-  $('#results-title').textContent = `“${current.q}” for ${lower}`;
+  $('#results-title').textContent = t('results.title', { q: current.q, inst });
   $('#sources').replaceChildren(...sourceStatus());
   $('#match-list').replaceChildren(...matches.map(card));
   $('#other-list').replaceChildren(...others.map(card));
   $('#others').hidden = !others.length;
-  $('#others-title').textContent = matches.length
-    ? `${others.length} more ${others.length === 1 ? 'version' : 'versions'} for other instruments`
-    : `${others.length} ${others.length === 1 ? 'version' : 'versions'} for other instruments`;
+  $('#others-title').textContent = matches.length ? tn('others.more', others.length) : tn('others.only', others.length);
 
   const empty = $('#empty');
   empty.hidden = matches.length > 0;
   if (!matches.length) {
     empty.textContent = pending
-      ? 'Searching the libraries…'
+      ? t('searchingAll')
       : others.length
-        ? `None of these are written for ${lower}, but a melody line from one of the versions below is often easy to play or adapt.`
-        : `No free scores matched “${current.q}”. Check the spelling, try the original title or the composer’s name, or look on the sites below.`;
+        ? t('empty.others', { inst })
+        : t('empty.none', { q: current.q });
     empty.classList.toggle('loading', pending);
   }
   // With nothing for your instrument, show the other versions straight away.
@@ -300,15 +303,15 @@ function render() {
 
 function renderLinks() {
   const q = current.q;
-  const name = byId.get(instrument).name.toLowerCase();
+  const { lower: inst, terms: [name] } = byId.get(instrument);
   const enc = encodeURIComponent;
   const links = [
-    ['MuseScore', `https://musescore.com/sheetmusic?text=${enc(`${q} ${name}`)}`, 'Huge community library of arrangements'],
-    ['8notes', `https://www.8notes.com/school/search_fsm.asp?keyword=${enc(q)}`, 'Free lessons and easy arrangements'],
-    ['IMSLP', `https://imslp.org/index.php?title=Special:Search&search=${enc(q)}`, 'Search the full library'],
+    ['MuseScore', `https://musescore.com/sheetmusic?text=${enc(`${q} ${name}`)}`, t('link.musescore')],
+    ['8notes', `https://www.8notes.com/school/search_fsm.asp?keyword=${enc(q)}`, t('link.8notes')],
+    ['IMSLP', `https://imslp.org/index.php?title=Special:Search&search=${enc(q)}`, t('link.imslp')],
   ];
-  if (MUTOPIA[instrument]) links.push(['Mutopia', `https://www.mutopiaproject.org/cgibin/make-table.cgi?searchingfor=${enc(q)}&Instrument=${MUTOPIA[instrument]}`, `Mutopia’s ${name} section`]);
-  links.push(['The web', `https://duckduckgo.com/?q=${enc(`"${q}" ${name} free sheet music pdf`)}`, 'A search for free PDFs']);
+  if (MUTOPIA[instrument]) links.push(['Mutopia', `https://www.mutopiaproject.org/cgibin/make-table.cgi?searchingfor=${enc(q)}&Instrument=${MUTOPIA[instrument]}`, t('link.mutopia', { inst })]);
+  links.push([t('link.web'), `https://duckduckgo.com/?q=${enc(t('link.webQuery', { q, inst }))}`, t('link.webNote')]);
   $('#links').replaceChildren(...links.map(([label, href, note]) => {
     const li = el('li');
     const a = el('a', 'link-card');
@@ -336,7 +339,7 @@ function fromUrl() {
   renderInstruments();
   const q = params.get('q');
   if (q) { $('#q').value = q; if (q !== current?.q) search(q, { push: false }); else render(); }
-  else { current?.abort.abort(); current = null; $('#results').hidden = true; $('#q').value = ''; document.title = 'Sheet — find free sheet music for your instrument'; }
+  else { current?.abort.abort(); current = null; $('#results').hidden = true; $('#q').value = ''; document.title = t('title'); }
 }
 addEventListener('popstate', fromUrl);
 
@@ -352,8 +355,8 @@ for (const input of document.querySelectorAll('#scheme input')) {
 $('#clear-recent').addEventListener('click', (e) => {
   store.set('recent', []);
   renderSuggestions();
-  e.target.textContent = 'Forgotten';
-  setTimeout(() => { e.target.textContent = 'Forget recent searches'; }, 1600);
+  e.target.textContent = t('recents.cleared');
+  setTimeout(() => { e.target.textContent = t('recents.clear'); }, 1600);
 });
 
 // iPhone and iPad: Safari has no install API, so the Install button never appears there.
@@ -375,6 +378,15 @@ $('#install').addEventListener('click', async () => { await installPrompt?.promp
 if (!('command' in HTMLButtonElement.prototype)) {
   for (const b of document.querySelectorAll('button[commandfor]')) b.addEventListener('click', () => document.getElementById(b.getAttribute('commandfor'))?.showModal());
 }
+
+// ───────── Language ─────────
+languagePicker($('#lang'), () => {
+  $('#hero-inst').textContent = byId.get(instrument).lower;
+  renderInstruments();
+  renderSuggestions();
+  document.title = current ? t('tabTitle', { q: current.q }) : t('title');
+  render();
+});
 
 // ───────── Start ─────────
 setInstrument(instrument, { rerun: false });
