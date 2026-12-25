@@ -115,6 +115,12 @@ a { color: var(--accent); }
 .logo-staff { stroke: #fff; stroke-opacity: 0.45; stroke-width: 1; }
 .logo-stem { stroke: #fff; stroke-width: 1.6; fill: none; }
 .logo-head { fill: #fff; }
+.proto-tag { flex: none; inline-size: fit-content; padding: 0.15rem 0.5rem; border-radius: 1rem; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); font-family: inherit; font-size: 0.72rem; font-style: normal; font-weight: 600; letter-spacing: 0; line-height: 1.3; white-space: nowrap; }
+/* On phones the tag goes under the name, which needs the room. */
+@media (max-width: 30rem) {
+  .brand { display: inline-grid; grid-template-columns: auto 1fr; row-gap: 0.2rem; }
+  .proto-tag { grid-column: 2; }
+}
 .credit { margin: 0; padding-inline-start: 2.45rem; font-size: 0.75rem; font-weight: 500; line-height: 1.3; color: var(--muted); }
 .credit a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .credit a:hover { text-decoration: underline; }
