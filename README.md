@@ -23,7 +23,7 @@ Static HTML, CSS and JavaScript modules, with no build step.
 
 ## Running locally
 
-Inside an mco.dev checkout (where this repo is the `static/sheet` submodule):
+Inside an mco.dev checkout (where this repo is the `apps/sheet` submodule):
 
 ```bash
 node dev.mjs

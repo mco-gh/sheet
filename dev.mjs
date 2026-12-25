@@ -1,6 +1,6 @@
-// Local preview with search: serves mco.dev/static on http://localhost:4175 and
+// Local preview with search: serves mco.dev/apps on http://localhost:4175 and
 // answers /api/sheet with mco.dev's Netlify function, which lives two folders up
-// when this repo is checked out as mco.dev's static/sheet submodule.
+// when this repo is checked out as mco.dev's apps/sheet submodule.
 //   node dev.mjs        then open http://localhost:4175/sheet/
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
