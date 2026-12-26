@@ -428,3 +428,7 @@ dialog::backdrop { background: rgb(20 8 25 / 0.5); -webkit-backdrop-filter: blur
 @keyframes reveal { to { visibility: visible; } }
 .lang-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-weight: 700; }
 .lang-row select { min-block-size: 44px; padding: 0 0.7rem; border: 1px solid light-dark(#8b8798, #7b7690); border-radius: 12px; background: light-dark(#fff, #25222f); color: light-dark(#222, #f3f1f8); font: inherit; font-weight: 500; }
+
+/* app.js fills the instruments and suggestions. Until it has, keep the search out of sight,
+   so nothing moves as they arrive. */
+body:has(#inst-list:empty) :is(#finder, .copyright) { visibility: hidden; }
