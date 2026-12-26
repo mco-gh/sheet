@@ -6,7 +6,7 @@
   --text-l: #24172a;      --text-d: #f6eff8;
   --muted-l: #6e5f72;     --muted-d: #b3a5ba;
   --border-l: #eadfdc;    --border-d: #3a2e47;
-  --accent-l: #d6336c;    --accent-d: #ff7aa6;
+  --accent-l: #c62860;    --accent-d: #ff7aa6;
   --on-accent-l: #ffffff; --on-accent-d: #2b0816;
   --shadow-l: 90 40 60;   --shadow-d: 0 0 0;
   --blob-a-l: #ffc9dc;    --blob-a-d: #5a1a3a;
@@ -184,6 +184,7 @@ main {
 .inst span::before { content: ""; inline-size: 0.6rem; block-size: 0.6rem; border-radius: 50%; background: var(--c); transition: background-color 0.15s; }
 .inst:hover span { background: color-mix(in srgb, var(--c) 18%, var(--surface)); }
 .inst input:checked + span {
+  --c: oklch(0.52 0.16 var(--h));
   background: var(--c); border-color: var(--c); color: #fff;
   box-shadow: 0 8px 18px -10px var(--c);
 }
@@ -418,7 +419,7 @@ dialog::backdrop { background: rgb(20 8 25 / 0.5); -webkit-backdrop-filter: blur
 
 /* Back to the list of all of Marc's apps, on its own line under the credit. */
 .credit-links { display: flex; flex-wrap: wrap; column-gap: 0.9em; }
-.apps-link { display: block; inline-size: fit-content; margin-block-start: 0.15rem; white-space: nowrap; }
+.apps-link { display: flex; align-items: center; min-block-size: 24px; inline-size: fit-content; white-space: nowrap; }
 .apps-link svg { display: inline; inline-size: 1.05em; block-size: 1.05em; margin-inline-end: 0.25em; vertical-align: -0.18em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- Language ---- */
