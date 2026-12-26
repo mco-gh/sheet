@@ -15,7 +15,7 @@ const FIRST = ['piano', 'guitar', 'voice', 'violin', 'cello', 'flute', 'clarinet
 const SOURCES = {
   imslp: { name: 'IMSLP', home: 'https://imslp.org/' },
   mutopia: { name: 'Mutopia', home: 'https://www.mutopiaproject.org/' },
-  archive: { name: 'Internet Archive', home: 'https://archive.org/details/sheetmusic' },
+  archive: { name: 'Internet Archive', home: 'https://archive.org/search?query=sheet+music' },
 };
 // Mutopia's own instrument filter names, for the "Keep looking" link.
 const MUTOPIA = { piano: 'Piano', guitar: 'Guitar', voice: 'Voice', violin: 'Violin', cello: 'Cello', viola: 'Viola', bass: 'Double', flute: 'Flute', clarinet: 'Clarinet', oboe: 'Oboe', bassoon: 'Bassoon', trumpet: 'Trumpet', trombone: 'Trombone', horn: 'Horn', recorder: 'Recorder', harp: 'Harp', organ: 'Organ', mandolin: 'Mandolin', accordion: 'Accordion', choir: 'Voice' };

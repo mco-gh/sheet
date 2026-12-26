@@ -90,7 +90,7 @@ export default {
     'about.where': 'Where the music comes from',
     'about.imslp': '<a href="https://imslp.org/" target="_blank" rel="noopener">IMSLP</a>, the Petrucci Music Library: more than 700,000 public-domain scores, mostly classical, with many arrangements.',
     'about.mutopia': '<a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">The Mutopia Project</a>: beautifully typeset, freely licensed editions you can download as PDF or MIDI.',
-    'about.archive': '<a href="https://archive.org/details/sheetmusic" target="_blank" rel="noopener">The Internet Archive</a>: scans of old printed sheet music, including thousands of popular songs from the 1800s and early 1900s.',
+    'about.archive': '<a href="https://archive.org/search?query=sheet+music" target="_blank" rel="noopener">The Internet Archive</a>: scans of old printed sheet music, including thousands of popular songs from the 1800s and early 1900s.',
     'about.copyright': 'A word about copyright',
     'about.copyright1': 'Most of this music is in the public domain, but the rules differ from country to country, and a few items carry their own license. Check the score\'s page before you perform, record or share it. Recent songs are almost always still under copyright, which is why Sheet also points you to sites where players share their own arrangements.',
     'about.privacy': 'There\'s no account. Your searches go to the libraries above (IMSLP and Mutopia by way of mco.dev), and your instrument and recent searches stay on this device. Like all of mco.dev, this page counts visits, without cookies. See the <a href="https://mco.dev/privacy/#sheet" target="_blank" rel="noopener">privacy page</a>.',

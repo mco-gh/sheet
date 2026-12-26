@@ -90,7 +90,7 @@ export default {
     'about.where': 'Woher die Noten kommen',
     'about.imslp': '<a href="https://imslp.org/" target="_blank" rel="noopener">IMSLP</a>, die Petrucci Music Library: über 700.000 gemeinfreie Noten, vor allem klassische, mit vielen Bearbeitungen.',
     'about.mutopia': '<a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Das Mutopia-Projekt</a>: schön gesetzte, frei lizenzierte Ausgaben zum Herunterladen als PDF oder MIDI.',
-    'about.archive': '<a href="https://archive.org/details/sheetmusic" target="_blank" rel="noopener">Das Internet Archive</a>: Scans alter gedruckter Noten, darunter Tausende populärer Lieder aus dem 19. und frühen 20. Jahrhundert.',
+    'about.archive': '<a href="https://archive.org/search?query=sheet+music" target="_blank" rel="noopener">Das Internet Archive</a>: Scans alter gedruckter Noten, darunter Tausende populärer Lieder aus dem 19. und frühen 20. Jahrhundert.',
     'about.copyright': 'Ein Wort zum Urheberrecht',
     'about.copyright1': 'Das meiste davon ist gemeinfrei, aber die Regeln sind von Land zu Land verschieden, und einige Noten haben eine eigene Lizenz. Sieh auf der Seite der Noten nach, bevor du sie aufführst, aufnimmst oder weitergibst. Neuere Lieder sind fast immer noch geschützt. Darum nennt dir Sheet auch Seiten, auf denen Musiker ihre eigenen Bearbeitungen teilen.',
     'about.privacy': 'Es gibt kein Konto. Deine Suchen gehen an die Bibliotheken oben (an IMSLP und Mutopia über mco.dev), und dein Instrument und deine letzten Suchen bleiben auf diesem Gerät. Wie überall auf mco.dev zählt diese Seite Besuche, ohne Cookies. Mehr dazu auf der <a href="https://mco.dev/privacy/#sheet" target="_blank" rel="noopener">Datenschutzseite</a>.',

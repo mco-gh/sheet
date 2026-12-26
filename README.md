@@ -4,7 +4,7 @@ Find free sheet music for your instrument. Pick an instrument, search for a song
 
 - [IMSLP](https://imslp.org/), the Petrucci Music Library
 - [The Mutopia Project](https://www.mutopiaproject.org/) (direct PDF and MIDI downloads)
-- [The Internet Archive](https://archive.org/details/sheetmusic)'s sheet music scans
+- [The Internet Archive](https://archive.org/search?query=sheet+music)'s sheet music scans
 
 It also links to MuseScore, 8notes and a web search for songs the public-domain libraries don't have.
 
